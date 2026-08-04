@@ -4,6 +4,7 @@
 
 - [Giscus comments](#giscus-comments)
 - [LaTeX equations (KaTeX)](#latex-equations-katex)
+- [Mermaid diagrams](#mermaid-diagrams)
 - [Google Analytics](#google-analytics)
 
 ## Giscus Comments
@@ -199,6 +200,101 @@ $$
 \int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
 $$
 ```
+
+## Mermaid Diagrams
+
+[Mermaid](https://mermaid.js.org/) renders flowcharts, sequence diagrams, ER diagrams and more from fenced code blocks.
+
+Mermaid is not bundled with AstroPaper. It is a large client-side library — the rendering engine and its layout dependencies add well over a megabyte of JavaScript to a build — and most blogs never draw a diagram. Adding it per-site keeps that cost with the sites that actually want it. The setup below is three small edits.
+
+### 1. Install
+
+```bash
+pnpm add astro-mermaid mermaid
+```
+
+`astro-mermaid` handles the markdown transform and theme syncing. `mermaid` is its peer dependency and does the actual rendering.
+
+### 2. Register the integration
+
+In `astro.config.ts`, import it and place it **first** in `integrations`, before `mdx()`:
+
+```ts
+import mermaid from "astro-mermaid";
+
+export default defineConfig({
+  integrations: [
+    mermaid({
+      theme: "default", // light-mode theme; dark mode switches automatically
+      autoTheme: true,
+      enableLog: false, // silence per-diagram console.log output
+    }),
+    mdx(),
+    sitemap({
+      /* ... */
+    }),
+  ],
+  // ...
+});
+```
+
+Order matters: the integration has to transform mermaid code blocks before other markdown-processing integrations see them.
+
+You do **not** need to touch `markdown.syntaxHighlight` — the integration excludes the `mermaid` language from Shiki on its own. It also works with AstroPaper's `markdown.processor: unified({ ... })` setup; leave that as it is.
+
+### 3. Exclude diagrams from the copy-code button
+
+**This step is required.** AstroPaper attaches a "Copy" button to every `<pre>` on a post page. Mermaid diagrams are also rendered from a `<pre>`, and the button's text gets appended to the element *before* Mermaid reads its source — so Mermaid parses the word `Copy` as diagram syntax and draws a stray extra node in your diagram.
+
+In `src/pages/posts/[...slug]/index.astro`, narrow the selector inside `attachCopyButtons()`:
+
+```js
+function attachCopyButtons() {
+  const copyButtonLabel = "Copy";
+
+  // was: document.querySelectorAll("pre")
+  const codeBlocks = Array.from(
+    document.querySelectorAll("pre:not(.mermaid)")
+  );
+
+  // ...
+}
+```
+
+### Usage
+
+Write a fenced code block tagged `mermaid`:
+
+````md
+```mermaid
+graph LR;
+    A[Start] --> B(Process);
+    B --> C{Decision};
+    C -->|Yes| D[End];
+    C -->|No| B;
+```
+````
+
+This works in both `.md` and `.mdx` posts, and alongside MDX expressions and components in the same file.
+
+All Mermaid diagram types are supported — flowcharts, sequence, class, state, ER, gantt, pie, mindmaps, timelines, and so on. See the [Mermaid docs](https://mermaid.js.org/intro/) for the syntax.
+
+### Notes
+
+**Diagrams are loaded lazily.** The integration checks for `pre.mermaid` on the page before importing Mermaid, so posts without diagrams download roughly 6 KB of glue code and nothing else. Only pages that actually contain a diagram pull in the full library.
+
+**Theme switching re-renders diagrams.** Mermaid bakes colours into the generated SVG, so every toggle of the theme button re-renders each diagram on the page from source. That is fine for a post with one or two diagrams, but a page with many large diagrams will feel sluggish on toggle. This is inherent to client-side Mermaid rather than specific to this integration.
+
+**To show raw Mermaid syntax** instead of a rendered diagram — for example, in a post explaining how to write Mermaid — tag the block `text` rather than `mermaid`:
+
+````md
+```text
+graph LR;
+    A[Start] --> B(Process);
+```
+````
+
+**Verified with** `astro-mermaid` 2.1.0, `mermaid` 11.16.0, on AstroPaper v6.1.0 / Astro 7, in both `.md` and `.mdx` posts.
 
 ## Google Analytics
 
