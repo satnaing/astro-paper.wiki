@@ -32,7 +32,6 @@ export default defineAstroPaperConfig({
   posts: {
     perPage: 4,
     perIndex: 4,
-    scheduledPostMargin: 15 * 60 * 1000,
   },
   features: {
     lightAndDarkMode: true,
@@ -82,11 +81,28 @@ These fields go inside the `site` object.
 
 These fields go inside the `posts` object.
 
-| Option                | Type          | Default           | Description                                                                                                                                                             |
-| --------------------- | ------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `perPage`             | `number`      | `4`               | Posts shown per page on paginated listing pages (`/posts/`, tag pages).                                                                                                 |
-| `perIndex`            | `number`      | `4`               | Posts shown in the "Recent Posts" section on the home page.                                                                                                             |
-| `scheduledPostMargin` | `number` (ms) | `900000` (15 min) | Posts with a `pubDatetime` in the future, but within this window, are treated as published. Useful for deployments that happen slightly before the post's publish time. |
+| Option                | Type          | Default | Description                                                                                                                                                                  |
+| --------------------- | ------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `perPage`             | `number`      | `4`     | Posts shown per page on paginated listing pages (`/posts/`, tag pages).                                                                                                      |
+| `perIndex`            | `number`      | `4`     | Posts shown in the "Recent Posts" section on the home page.                                                                                                                  |
+| `scheduledPostMargin` | `number` (ms) | —       | **Deprecated — has no effect.** Publishing is day-granular (see [Scheduled posts](#scheduled-posts)), so there is no sub-day boundary for a margin to cover. Safe to delete. |
+
+## Scheduled posts
+
+A post whose `pubDatetime` is in the future is hidden from every listing — home, `/posts/`, `/archives`, tag pages, RSS and the sitemap — until it's due.
+
+**Publishing is day-granular.** A post becomes visible on the calendar day its byline shows, read in `site.timezone` (or the post's own `timezone` override). If the byline reads `3 Aug, 2026`, the post appears in the first build that runs on or after 3 August in the site timezone, whatever time of day `pubDatetime` carries.
+
+Visibility is decided at build time, so a scheduled post needs a build to appear. If you only deploy on push, nothing publishes itself; add a daily scheduled build to let scheduling run unattended:
+
+```yaml
+# .github/workflows/scheduled-build.yml
+on:
+  schedule:
+    - cron: "0 1 * * *" # daily, 01:00 UTC
+```
+
+The time part of `pubDatetime` is still used elsewhere — it orders posts published on the same day, and it's the `pubDate` emitted for each RSS item. It just doesn't gate visibility: AstroPaper doesn't display a time on posts, so it doesn't schedule to one either. The full reasoning is recorded under [Settled Design Decisions](https://github.com/satnaing/astro-paper/blob/main/.github/CONTRIBUTING.md#settled-design-decisions).
 
 ## Features options
 

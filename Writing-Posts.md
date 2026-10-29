@@ -60,6 +60,8 @@ Only `title`, `description`, and `pubDatetime` are required.
 
 > **Tip:** Get an ISO 8601 datetime string by running `new Date().toISOString()` in the browser console.
 
+> **Scheduling:** A `pubDatetime` in the future hides the post from all listings until it's due. Publishing is **day-granular** — the post appears on the calendar day its byline shows, in `site.timezone`, not at the time of day in `pubDatetime`. It also needs a build to run on that day. See [Scheduled posts](Configuration#scheduled-posts).
+
 ## Sample Frontmatter
 
 ```yaml
