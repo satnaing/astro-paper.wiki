@@ -11,7 +11,7 @@
 
 ## Requirements
 
-- **Node.js** ≥ 22.12.0
+- **Node.js** ≥ 22.23.4
 - **pnpm** (recommended) — or npm, yarn, or bun
 
 ## Installation

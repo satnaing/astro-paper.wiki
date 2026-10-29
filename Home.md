@@ -1,6 +1,6 @@
 # AstroPaper Wiki
 
-AstroPaper is a minimal, responsive, accessible, and SEO-friendly Astro blog theme. This wiki is the official documentation for AstroPaper v6.
+AstroPaper is a minimal, responsive, accessible, and SEO-friendly Astro blog theme. This wiki is the official documentation for AstroPaper v7.
 
 ## Features
 
@@ -24,7 +24,7 @@ AstroPaper is a minimal, responsive, accessible, and SEO-friendly Astro blog the
 
 ## Quick Start
 
-**Requirements:** Node.js ≥ 22.12.0, pnpm recommended.
+**Requirements:** Node.js ≥ 22.23.4, pnpm recommended.
 
 ```bash
 # Create a new project from the template

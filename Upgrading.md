@@ -100,6 +100,23 @@ pnpm build && pnpm preview
 
 ## Version History
 
+### v7.0.0 (2026-10-30) — Breaking changes
+
+**Breaking changes:**
+
+- Node.js ≥ 22.23.4 is required (Astro 7.4). Check your host's Node version too, eg: `NODE_VERSION=24` on Cloudflare Pages
+- Astro v7 strips whitespace between inline elements by default (`compressHTML: 'jsx'`). Add `{" "}` where spaces go missing in your own components
+- Astro's new compiler fails the build on unclosed HTML tags
+
+See Astro's [v7 upgrade guide](https://docs.astro.build/en/guides/upgrade-to/v7/) for the full list.
+
+**Fixes:**
+
+- Prev/next post links point the right way
+- Markdown table column alignment
+- Skip-to-content moves focus to the main content
+- Duplicate `view-transition-name` when posts share the same title
+
 ### v6.1.0 (2026-06-06)
 
 - Added callout support (Obsidian-style, via `rehype-callouts`)
