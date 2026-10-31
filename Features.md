@@ -159,9 +159,7 @@ Draft posts are visible in development (`pnpm dev`) so you can preview them loca
 
 ## Scheduled Posts
 
-Posts with a `pubDatetime` in the future are treated as unpublished and excluded from listings and feeds. However, posts with a `pubDatetime` within the `posts.scheduledPostMargin` window (default: 15 minutes before `pubDatetime`) are shown as published.
-
-This helps with deployments triggered slightly before a post's intended publish time.
+Posts with a `pubDatetime` in the future are left out of listings and feeds until their day comes. Publishing goes by day: a post shows up from the start of the date shown under its title, in `site.timezone`. It also needs a build to run on that day. See [Scheduled posts](Configuration#scheduled-posts).
 
 ## Share Links
 
