@@ -102,7 +102,7 @@ on:
     - cron: "0 1 * * *" # daily, 01:00 UTC
 ```
 
-The time part of `pubDatetime` is still used elsewhere — it orders posts published on the same day, and it's the `pubDate` emitted for each RSS item. It just doesn't gate visibility: AstroPaper doesn't display a time on posts, so it doesn't schedule to one either. The full reasoning is recorded under [Settled Design Decisions](https://github.com/satnaing/astro-paper/blob/main/.github/CONTRIBUTING.md#settled-design-decisions).
+The time part of `pubDatetime` is still used elsewhere: it orders posts published on the same day, and it's the `pubDate` of each RSS item. A post with a `modDatetime` uses that instead for both. It just doesn't gate visibility: AstroPaper doesn't display a time on posts, so it doesn't schedule to one either. The full reasoning is recorded under [Settled Design Decisions](https://github.com/satnaing/astro-paper/blob/main/.github/CONTRIBUTING.md#settled-design-decisions).
 
 ## Features options
 
