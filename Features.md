@@ -147,7 +147,9 @@ Supported types: `NOTE`, `TIP`, `INFO`, `WARNING`, `DANGER`, `SUCCESS`, `BUG`, `
 
 ## Image Lightbox
 
-AstroPaper v6.1+ includes an accessible image lightbox for post images. Clicking any image in a post opens it in a full-screen overlay with keyboard navigation support (Escape to close, arrow keys if applicable).
+AstroPaper v6.1+ includes an accessible image lightbox for post images. Clicking any image in a post opens it in a full-screen overlay with keyboard support (Enter or Space to open, Escape to close).
+
+Inside the lightbox, you can zoom with the mouse wheel and drag the zoomed image on desktop, or pinch and double-tap to zoom on touch screens.
 
 The lightbox is implemented without any third-party JavaScript library.
 
