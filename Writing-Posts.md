@@ -9,6 +9,7 @@
 - [Table of contents](#table-of-contents-in-posts)
 - [Headings](#headings)
 - [Callouts](#callouts)
+- [Tables](#tables)
 - [Syntax highlighting](#syntax-highlighting)
 - [Images](#images)
 - [VS Code snippets](#vs-code-snippets)
@@ -149,6 +150,34 @@ Add `-` after the type to collapse by default, or `+` to expand but allow collap
 ```
 
 Full list of supported types: `NOTE`, `ABSTRACT`, `INFO`, `TODO`, `TIP`, `SUCCESS`, `QUESTION`, `WARNING`, `FAILURE`, `DANGER`, `BUG`, `EXAMPLE`, `QUOTE`. Many accept aliases (e.g. `HINT` for `TIP`, `CAUTION` for `WARNING`).
+
+## Tables
+
+Write tables with normal Markdown syntax. On small screens, a table wider than the post scrolls sideways inside its own box, so the page itself doesn't. Keyboard users can Tab to the table and scroll it with the arrow keys.
+
+### `ResponsiveTable` (MDX only)
+
+In `.mdx` posts, you can wrap a table in the `ResponsiveTable` component to change its style. It also keeps the table at least `36rem` wide, so columns don't get squeezed on small screens (the table scrolls instead).
+
+```mdx
+import ResponsiveTable from "@/components/ResponsiveTable.astro";
+
+<ResponsiveTable variant="striped">
+
+| Name | Description |
+| ---- | ----------- |
+| Foo  | Lorem ipsum |
+| Bar  | Dolor sit   |
+
+</ResponsiveTable>
+```
+
+Variants:
+
+- no `variant`: default borders
+- `minimal`: no borders
+- `striped`: every other row tinted
+- `striped-minimal`: every other row tinted, no borders
 
 ## Syntax Highlighting
 
