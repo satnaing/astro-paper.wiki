@@ -9,7 +9,7 @@
 
 ## Giscus Comments
 
-[Giscus](https://giscus.app/) enables comments on static sites backed by GitHub Discussions.
+[Giscus](https://giscus.app/) enables comments on static sites backed by GitHub Discussions. The demo post [How to integrate Giscus comments into AstroPaper](https://astro-paper.pages.dev/posts/how-to-integrate-giscus-comments/) walks through the setup in more detail.
 
 ### Prerequisites
 
@@ -21,50 +21,65 @@
 
 1. Go to [giscus.app](https://giscus.app/), configure your settings, and copy the generated `<script>` tag.
 
-2. Open `src/layouts/PostLayout.astro` and paste the script tag where you want comments to appear (e.g. after the share links):
+2. Open `src/pages/posts/[...slug]/index.astro` and paste the script tag where you want comments to appear (e.g. after the share links). Add `data-astro-rerun`: AstroPaper uses Astro's client-side routing, so without it the comments only load on the first post you open.
 
 ```astro
-<Layout {...layoutProps}>
-  <main>
-    <ShareLinks />
+<ShareLinks />
 
-    <script
-      src="https://giscus.app/client.js"
-      data-repo="your-username/your-repo"
-      data-repo-id="YOUR_REPO_ID"
-      data-category="YOUR_CATEGORY"
-      data-category-id="YOUR_CATEGORY_ID"
-      data-mapping="pathname"
-      data-strict="0"
-      data-reactions-enabled="1"
-      data-emit-metadata="0"
-      data-input-position="bottom"
-      data-theme="preferred_color_scheme"
-      data-lang="en"
-      crossorigin="anonymous"
-      async
-    ></script>
-  </main>
-</Layout>
+<script
+  src="https://giscus.app/client.js"
+  data-repo="your-username/your-repo"
+  data-repo-id="YOUR_REPO_ID"
+  data-category="YOUR_CATEGORY"
+  data-category-id="YOUR_CATEGORY_ID"
+  data-mapping="pathname"
+  data-strict="0"
+  data-reactions-enabled="1"
+  data-emit-metadata="0"
+  data-input-position="bottom"
+  data-theme="preferred_color_scheme"
+  data-lang="en"
+  crossorigin="anonymous"
+  async
+  data-astro-rerun
+></script>
 ```
 
 This approach uses a static theme (`preferred_color_scheme`), which means Giscus will follow the OS preference but won't sync with AstroPaper's manual theme toggle.
 
 ### Option 2: React component with theme sync
 
-This approach keeps Giscus in sync with AstroPaper's theme toggle.
+This approach keeps Giscus in sync with AstroPaper's theme, whether it changes from the theme button or the OS setting.
 
 **1. Install dependencies:**
 
 ```bash
-npm i @giscus/react && npx astro add react
+pnpm astro add react
+pnpm add @giscus/react
 ```
+
+On v6 and v7.0.0, adding React makes `astro check` fail in the OG image routes ([#658](https://github.com/satnaing/astro-paper/issues/658)). Add `key: null` to the root object passed to `satori(...)` in `src/pages/og.png.ts` and `src/pages/posts/[...slug]/index.png.ts`. It's already fixed on `main`.
 
 **2. Create `src/components/Comments.tsx`:**
 
+AstroPaper sets the current theme as `data-theme` on the `<html>` element. The component watches that attribute with a `MutationObserver` and passes the matching theme to Giscus.
+
 ```tsx
-import Giscus, { type Theme } from "@giscus/react";
+import Giscus, { type GiscusProps, type Theme } from "@giscus/react";
 import { useEffect, useState } from "react";
+
+const GISCUS: GiscusProps = {
+  repo: "your-username/your-repo",
+  repoId: "YOUR_REPO_ID",
+  category: "YOUR_CATEGORY",
+  categoryId: "YOUR_CATEGORY_ID",
+  mapping: "pathname",
+  reactionsEnabled: "0",
+  emitMetadata: "0",
+  inputPosition: "bottom",
+  lang: "en",
+  loading: "lazy",
+};
 
 interface CommentsProps {
   lightTheme?: Theme;
@@ -75,58 +90,38 @@ export default function Comments({
   lightTheme = "light",
   darkTheme = "dark",
 }: CommentsProps) {
-  const [theme, setTheme] = useState(() => {
-    const currentTheme = localStorage.getItem("theme");
-    const browserTheme = window.matchMedia("(prefers-color-scheme: dark)")
-      .matches
-      ? "dark"
-      : "light";
-    return currentTheme || browserTheme;
-  });
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme
+  );
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = ({ matches }: MediaQueryListEvent) => {
-      setTheme(matches ? "dark" : "light");
-    };
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setTheme(root.dataset.theme);
+    });
 
-  useEffect(() => {
-    const themeButton = document.querySelector("#theme-btn");
-    const handleClick = () => {
-      setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-    };
-    themeButton?.addEventListener("click", handleClick);
-    return () => themeButton?.removeEventListener("click", handleClick);
+    observer.observe(root, { attributeFilter: ["data-theme"] });
+
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div className="mt-8">
-      <Giscus
-        repo="your-username/your-repo"
-        repoId="YOUR_REPO_ID"
-        category="YOUR_CATEGORY"
-        categoryId="YOUR_CATEGORY_ID"
-        mapping="pathname"
-        reactionsEnabled="0"
-        emitMetadata="0"
-        inputPosition="bottom"
-        lang="en"
-        loading="lazy"
-        theme={theme === "light" ? lightTheme : darkTheme}
-      />
+      <Giscus theme={theme === "dark" ? darkTheme : lightTheme} {...GISCUS} />
     </div>
   );
 }
 ```
 
-**3. Add to `src/layouts/PostLayout.astro`:**
+Don't set `theme` in `GISCUS`: it overrides the `lightTheme` and `darkTheme` props.
+
+**3. Add it to `src/pages/posts/[...slug]/index.astro`** (instead of the Option 1 script):
 
 ```astro
 ---
+// ...
 import Comments from "@/components/Comments";
+// ...
 ---
 
 <ShareLinks />
