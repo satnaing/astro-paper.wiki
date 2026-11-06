@@ -191,6 +191,8 @@ The default maximum content width is `768px` (`max-w-3xl`). To change it, update
 
 Available Tailwind width values: `max-w-sm` (384px), `max-w-md` (448px), `max-w-lg` (512px), `max-w-xl` (576px), `max-w-2xl` (672px), `max-w-3xl` (768px, default), `max-w-4xl` (896px), `max-w-5xl` (1024px).
 
+The side table of contents uses the space left beside the column, so a wider column makes it narrower. At `max-w-5xl` it's 120px wide on a 1280px screen. With less room than that, it opens from the floating button instead.
+
 ## Social Links
 
 Configure social profile links in the `socials` array in `astro-paper.config.ts`. See [Configuration → Socials](Configuration#socials) for full details.

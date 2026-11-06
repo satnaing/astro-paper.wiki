@@ -13,7 +13,7 @@ AstroPaper is a minimal, responsive, accessible, and SEO-friendly Astro blog the
 - Static full-text search powered by [Pagefind](https://pagefind.app/)
 - Draft posts and pagination
 - Dynamic OG image generation per post
-- Collapsible table of contents
+- Table of contents beside posts, or behind a floating button on smaller screens
 - Archives page and tag pages
 - Callouts/admonitions with collapsible support
 - Accessible image lightbox

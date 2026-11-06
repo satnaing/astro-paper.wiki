@@ -100,6 +100,21 @@ pnpm build && pnpm preview
 
 ## Version History
 
+### v7.1.0 (2026-11-06)
+
+- Posts with 2 or more `h2`/`h3` headings get a table of contents on upgrade: beside the post from 1280px, behind a floating button below that. Turn it off with `features.toc: false`, or per post with `hideToc: true`.
+- **Deprecated, removed in v8:**
+  - The `## Table of contents` heading in posts. With the theme's current `astro.config.ts`, the build warns about posts that still have it. Remove the heading. The warning may miss some: a heading written with underlines or emphasis (`## **Table of contents**`), and any heading in `src/content/pages/`.
+  - The `remark-toc` and `remark-collapse` packages. The theme no longer uses them, but they stay installed so a customised `astro.config.ts` importing them still builds. Until you remove them, a post with that heading shows both tables of contents. To fix that, copy `markdown.processor` and its imports from the theme's `astro.config.ts`, which replaces both plugins.
+  - Leaving out the new `post.tableOfContents` and `a11y.skipTableOfContents` labels in a locale file. Missing labels show in English until v8, when they become required.
+- **Known limits:**
+  - In a post that still has the `## Table of contents` heading:
+    - With JavaScript off, its list is hidden.
+    - With `features.toc: false`, its list leaves out an `h1` in the post body.
+    - Removing the heading from the table of contents relies on Astro's non-public `file.data.astro.headings`. If a later Astro changes that, the side table of contents could show a dead "Table of contents" link.
+  - Without popover support (Safari before 17), the floating button does nothing below 1280px.
+  - Widening the window past the floating button's range closes its open list, and keyboard focus moves to the page body.
+
 ### v7.0.0 (2026-10-30) — Breaking changes
 
 **Breaking changes:**

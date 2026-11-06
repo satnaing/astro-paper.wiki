@@ -43,6 +43,7 @@ export default defineAstroPaperConfig({
       url: "https://github.com/your-username/your-repo/edit/main/",
     },
     search: "pagefind",
+    toc: true,
   },
   socials: [
     { name: "github", url: "https://github.com/your-username" },
@@ -116,6 +117,7 @@ These fields go inside the `features` object.
 | `showBackButton`   | `boolean`                      | `true`       | Show a "Go back" button at the top of each post page.                                                                                                                                                |
 | `editPost`         | `object` \| `{enabled: false}` | —            | Show an "Edit page" link on post pages. Set `enabled: true` and provide `url` (the base URL for your repository's edit endpoint). Can be hidden per post using the `hideEditPost` frontmatter field. |
 | `search`           | `"pagefind"` \| `false`        | `"pagefind"` | Search provider. `"pagefind"` uses the Pagefind static search index built during `pnpm build`. Set to `false` to disable search entirely.                                                            |
+| `toc`              | `boolean`                      | `true`       | Table of contents on posts with 2 or more `h2`/`h3` headings: beside the post from 1280px, behind the floating button below that. Per-post override via `hideToc` frontmatter. |
 
 ### Edit post URL example
 

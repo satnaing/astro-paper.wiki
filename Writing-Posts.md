@@ -55,6 +55,7 @@ Frontmatter is YAML at the top of the file, between `---` delimiters.
 | `ogImage`      | `string` or image path | No       | dynamic or `site.ogImage` | OG image for social sharing. Can be a relative image path (processed by Astro) or a remote URL string. |
 | `canonicalURL` | `string`               | No       | auto                      | Absolute canonical URL for duplicate-content scenarios (e.g. cross-posting).                           |
 | `hideEditPost` | `boolean`              | No       | `false`                   | Hide the "Edit page" link for this specific post, overriding the global `features.editPost` config.    |
+| `hideToc`      | `boolean`              | No       | `false`                   | Hide the table of contents on this post. Can't turn it on when `features.toc` is `false`.              |
 | `timezone`     | `string`               | No       | `site.timezone`           | IANA timezone for this post's date display. Overrides the global `site.timezone` for this post only.   |
 
 Only `title`, `description`, and `pubDatetime` are required.
@@ -84,23 +85,9 @@ canonicalURL: https://yourotherblog.com/original-post
 
 ## Table of Contents in Posts
 
-To include a table of contents, add a level-2 heading `## Table of contents` where you want it to appear:
+A post with 2 or more `h2`/`h3` headings gets a table of contents automatically, so you don't need to add anything. Set `hideToc: true` in the frontmatter to hide it on one post.
 
-```md
----
-# frontmatter
----
-
-Intro paragraph here.
-
-## Table of contents
-
-## First Section
-
-...
-```
-
-The TOC is rendered as a collapsible section and is automatically generated from the headings in the post.
+Older versions added one only where a post had a `## Table of contents` heading. That heading is deprecated and stops working in v8, so you can remove it from your posts.
 
 ## Headings
 

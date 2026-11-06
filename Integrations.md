@@ -148,13 +148,12 @@ import rehypeKatex from "rehype-katex";
 export default defineConfig({
   markdown: {
     processor: unified({
-      remarkPlugins: [
-        remarkMath, // add before remarkToc
-        remarkToc,
-        [remarkCollapse, { test: "Table of contents" }],
-      ],
+      remarkPlugins: [remarkMath], // add this
       rehypePlugins: [
+        rehypeHeadingIds,
+        rehypeInlineToc,
         rehypeCallouts,
+        rehypeTableWrapper,
         rehypeKatex, // add here
       ],
     }),

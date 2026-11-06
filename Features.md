@@ -119,17 +119,11 @@ Paginated pages include accessible `Previous` / `Next` navigation with proper AR
 
 ## Table of Contents
 
-Posts can include a collapsible table of contents. To add one, include a level-2 heading `## Table of contents` in the post body:
+A post with 2 or more `h2`/`h3` headings gets a table of contents automatically. From 1280px wide it sits beside the post and highlights the current section. On smaller screens, or when a very wide column leaves no room beside it, it opens from the floating button at the bottom of the page, which also takes you back to the top.
 
-```md
-## Table of contents
+Turn it off for the whole site with `features.toc: false` in `astro-paper.config.ts`, or for one post with `hideToc: true` in its frontmatter. The floating button then only goes back to the top.
 
-## Section One
-
-Content...
-```
-
-The TOC is generated from all headings in the post and rendered as a collapsible section above the content where the heading is placed.
+Writing `## Table of contents` in a post is deprecated and stops working in v8. Until then, the heading still produces a collapsible list where it's placed, but only on a post without the automatic one: it's turned off, or the post has fewer than 2 other `h2`/`h3` headings.
 
 ## Callouts
 
