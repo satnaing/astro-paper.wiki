@@ -9,6 +9,7 @@
 - [Layout width](#layout-width)
 - [Social links](#social-links)
 - [OG images](#og-images)
+- [Custom slots](#custom-slots)
 
 ## Color Schemes
 
@@ -238,3 +239,48 @@ ogImage: "https://example.com/remote-image.png"  # remote URL
 ```
 
 The recommended OG image size is **1200×640 px**.
+
+## Custom Slots
+
+Since v7.2.0, `src/custom/` holds three empty components the theme always renders. Put your own code there instead of editing theme files. AstroPaper never changes, moves or renames these files after release, so updating the theme doesn't conflict with them.
+
+| File | Where it renders | Props | For example |
+| --- | --- | --- | --- |
+| `Head.astro` | End of `<head>`, every page | `title`, `description` | Analytics, site verification, extra `<meta>` or `<link>`, stylesheets |
+| `BodyEnd.astro` | Right before `</body>`, every page | none | Scripts and widgets |
+| `PostEnd.astro` | Post pages, after the share links and before the previous/next links | `post` | Comments, a newsletter form, an author bio |
+
+They render nothing until you add something. Example, a site verification tag:
+
+```astro
+---
+// src/custom/Head.astro
+type Props = {
+  title: string;
+  description: string;
+};
+---
+
+<meta name="google-site-verification" content="YOUR_CODE" />
+```
+
+`PostEnd.astro` gets the post, so you can skip some posts:
+
+```astro
+---
+// src/custom/PostEnd.astro
+import type { CollectionEntry } from "astro:content";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+};
+
+const { post } = Astro.props;
+---
+
+{!post.data.tags.includes("announcement") && <p>Thanks for reading!</p>}
+```
+
+AstroPaper uses Astro's client-side routing, so moving to another page doesn't reload it. Astro's own bundled `<script>` tags run once per visit. To run an inline script on every page, add `data-astro-rerun` to it (the [Giscus](Integrations#giscus-comments) recipe does), or run your code on the `astro:page-load` event.
+
+Recipes that use the slots: [Giscus comments](Integrations#giscus-comments), [LaTeX equations](Integrations#latex-equations-katex), [Google Analytics](Integrations#google-analytics).

@@ -21,10 +21,12 @@
 
 1. Go to [giscus.app](https://giscus.app/), configure your settings, and copy the generated `<script>` tag.
 
-2. Open `src/pages/posts/[...slug]/index.astro` and paste the script tag where you want comments to appear (e.g. after the share links). Add `data-astro-rerun`: AstroPaper uses Astro's client-side routing, so without it the comments only load on the first post you open.
+2. Open `src/custom/PostEnd.astro` and paste the script tag below its frontmatter. AstroPaper renders this file on every post page, right after the share links, and theme updates never change it. Add `data-astro-rerun`: AstroPaper uses Astro's client-side routing, so without it the comments only load on the first post you open.
 
 ```astro
-<ShareLinks />
+---
+// ...
+---
 
 <script
   src="https://giscus.app/client.js"
@@ -44,6 +46,8 @@
   data-astro-rerun
 ></script>
 ```
+
+On versions before v7.2.0 (no `src/custom/` folder), paste it after `<ShareLinks />` in `src/pages/posts/[...slug]/index.astro` instead.
 
 This approach uses a static theme (`preferred_color_scheme`), which means Giscus will follow the OS preference but won't sync with AstroPaper's manual theme toggle.
 
@@ -115,7 +119,7 @@ export default function Comments({
 
 Don't set `theme` in `GISCUS`: it overrides the `lightTheme` and `darkTheme` props.
 
-**3. Add it to `src/pages/posts/[...slug]/index.astro`** (instead of the Option 1 script):
+**3. Add it to `src/custom/PostEnd.astro`** (instead of the Option 1 script):
 
 ```astro
 ---
@@ -124,10 +128,10 @@ import Comments from "@/components/Comments";
 // ...
 ---
 
-<ShareLinks />
-
 <Comments client:only="react" />
 ```
+
+On versions before v7.2.0 (no `src/custom/` folder), add the import and `<Comments client:only="react" />` after `<ShareLinks />` in `src/pages/posts/[...slug]/index.astro` instead.
 
 ## LaTeX Equations (KaTeX)
 
@@ -136,8 +140,10 @@ AstroPaper supports LaTeX math via [KaTeX](https://katex.org/) using remark/rehy
 **1. Install the plugins:**
 
 ```bash
-pnpm install rehype-katex remark-math katex
+pnpm add rehype-katex remark-math katex@^0.16
 ```
+
+`rehype-katex` renders equations with KaTeX 0.16, so `katex` is pinned to the same version. This keeps the KaTeX CSS from step 3 in sync with the HTML it styles.
 
 **2. Update `astro.config.ts`:**
 
@@ -162,22 +168,37 @@ export default defineConfig({
 });
 ```
 
-**3. Add KaTeX CSS to `src/layouts/Layout.astro`:**
+**3. Import the KaTeX CSS in `src/custom/Head.astro`**, which renders on every page:
 
 ```astro
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css"
-/>
+---
+// ...
+import "katex/dist/katex.min.css";
+// ...
+---
 ```
 
-**4. Add text color to `src/styles/typography.css`:**
+The CSS and its fonts are bundled with your site at build time, so there's no CDN link to keep up to date.
 
-```css
-.prose .katex-display {
-  @apply text-foreground;
-}
+**4. Give block equations the theme's text color**, in the same file. Without it, they keep the Tailwind Typography default color, which is hard to read in dark mode.
+
+```astro
+---
+// ...
+import "katex/dist/katex.min.css";
+// ...
+---
+
+<style is:global>
+  .app-prose .katex-display {
+    color: var(--foreground);
+  }
+</style>
 ```
+
+This is plain CSS on purpose: Tailwind's `@apply` doesn't work inside a component's `<style>` without extra setup.
+
+On versions before v7.2.0 (no `src/custom/` folder), put the import and the `<style is:global>` block in `src/layouts/Layout.astro` instead.
 
 **Usage in posts:**
 
@@ -300,10 +321,13 @@ AstroPaper does not include Google Analytics by default. The recommended approac
 pnpm astro add partytown
 ```
 
-**2. Add the GA script to `src/layouts/Layout.astro`:**
+**2. Add the GA script to `src/custom/Head.astro`**, below its frontmatter. AstroPaper renders this file at the end of `<head>` on every page.
 
 ```astro
-<!-- Inside <head> -->
+---
+// ...
+---
+
 <script
   type="text/partytown"
   src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"
@@ -316,7 +340,7 @@ pnpm astro add partytown
 </script>
 ```
 
-Replace `G-XXXXXXXXXX` with your Google Analytics Measurement ID.
+Replace `G-XXXXXXXXXX` with your Google Analytics Measurement ID. On versions before v7.2.0 (no `src/custom/` folder), put the scripts inside `<head>` in `src/layouts/Layout.astro` instead.
 
 **3. Configure Partytown in `astro.config.ts`:**
 

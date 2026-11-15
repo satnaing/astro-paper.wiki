@@ -56,6 +56,7 @@ Compare the release diff on GitHub and manually copy changed files into your pro
 - `astro-paper.config.ts` — your site config
 - `src/content/pages/about.md` — your About page
 - `src/styles/theme.css` — if you've customized colors
+- `src/custom/` — your own head tags, scripts and post-page widgets (v7.2.0+)
 - `public/` — your assets
 
 This is tedious but safe if you have many customizations.
@@ -88,7 +89,7 @@ If you see `fatal: refusing to merge unrelated histories`:
 git pull astro-paper main --allow-unrelated-histories
 ```
 
-**4. Resolve conflicts** — keep your content, config, and styles; accept upstream changes for components, layouts, and utilities.
+**4. Resolve conflicts** — keep your content, config, styles and `src/custom/`; accept upstream changes for components, layouts, and utilities.
 
 **5. Test thoroughly:**
 
@@ -99,6 +100,13 @@ pnpm build && pnpm preview
 **6. Merge to main once satisfied.**
 
 ## Version History
+
+### v7.2.0 (2026-11-15)
+
+- New `src/custom/` folder: three empty components the theme always renders, for your own code. `Head.astro` renders at the end of `<head>` and `BodyEnd.astro` at the end of `<body>`, on every page. `PostEnd.astro` renders on post pages after the share links, and gets the `post`. They render nothing until you add something, so your site's output doesn't change. See [Custom slots](Customization#custom-slots).
+- **To upgrade from v7.1:** copy the `src/custom/` folder and the theme's `src/layouts/Layout.astro` and `src/pages/posts/[...slug]/index.astro`. If you've edited those two files, add the imports and the `<CustomHead />`, `<CustomBodyEnd />` and `<PostEnd />` lines from this release by hand.
+- `src/custom/` is yours from now on: AstroPaper won't change, move or rename these files. If you've added code to theme files (analytics in `Layout.astro`, comments in the post page), moving it to these slots makes the next update easier. The [Integrations](Integrations) recipes now use them.
+- **Heads-up, `@astrojs/mdx` 8:** nothing changes if your `astro.config.ts` calls `mdx()` with no options, like the theme's. If you pass `remarkPlugins`, `rehypePlugins` or `extendMarkdownConfig: false` to `mdx()`, remove them, or `.mdx` posts lose callouts, table wrappers and the inline table of contents.
 
 ### v7.1.0 (2026-11-06)
 

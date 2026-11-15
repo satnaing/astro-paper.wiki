@@ -90,6 +90,7 @@ pnpm preview
 │   ├── content/
 │   │   ├── pages/         # standalone pages (e.g. about.md)
 │   │   └── posts/         # blog posts (.md and .mdx files)
+│   ├── custom/            # your own code: Head, BodyEnd, PostEnd (v7.2.0+)
 │   ├── i18n/              # UI string translations and date formatting
 │   ├── layouts/           # page layouts (Layout.astro, PostLayout.astro)
 │   ├── pages/             # Astro route pages (index, tags, archives, etc.)
@@ -109,6 +110,7 @@ pnpm preview
 - **`src/content/pages/`** — standalone content pages like `about.md`.
 - **`astro-paper.config.ts`** — the main file you edit to configure your site. See [Configuration](Configuration).
 - **`src/styles/theme.css`** — color scheme CSS variables. See [Customization](Customization).
+- **`src/custom/`** — your own head tags, scripts and post-page widgets. The theme never changes these files after release. See [Custom slots](Customization#custom-slots).
 - **`public/`** — static assets served as-is (no processing). Place your `default-og.jpg` here.
 
 ## First Steps After Setup
