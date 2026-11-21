@@ -101,6 +101,12 @@ pnpm build && pnpm preview
 
 ## Version History
 
+### v7.2.1 (2026-11-21)
+
+- Smooth scrolling respects reduced motion. In-page links, the table of contents, Back to top and the skip link now jump straight to their target when reduced motion is on in the OS.
+- Content in `src/custom/PostEnd.astro` stays out of search. Before, text like an author bio was indexed with every post, so a search for it matched all of them.
+- **To upgrade from v7.2:** copy the theme's `src/layouts/Layout.astro`, `src/components/Header.astro` and `src/pages/posts/[...slug]/index.astro`. If you've edited them, make the changes by hand: on `<html>` in `Layout.astro`, change `scroll-smooth` to `motion-safe:scroll-smooth`. In `Header.astro`'s skip link script, change `target.scrollIntoView({ behavior: "smooth" })` to `target.scrollIntoView()`. In the post page, wrap `<PostEnd {post} />` in `<div data-pagefind-ignore>`.
+
 ### v7.2.0 (2026-11-15)
 
 - New `src/custom/` folder: three empty components the theme always renders, for your own code. `Head.astro` renders at the end of `<head>` and `BodyEnd.astro` at the end of `<body>`, on every page. `PostEnd.astro` renders on post pages after the share links, and gets the `post`. They render nothing until you add something, so your site's output doesn't change. See [Custom slots](Customization#custom-slots).
